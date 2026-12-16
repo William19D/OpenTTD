@@ -1800,6 +1800,10 @@ STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_VAL                 :{NUM}% velocida
 ###setting-zero-is-special
 STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_ZERO                :Sin límite (lo que permita el sistema)
 
+STR_CONFIG_SETTING_NETWORK_GAME_SPEED                           :Velocidad del juego en red: {STRING}
+STR_CONFIG_SETTING_NETWORK_GAME_SPEED_HELPTEXT                  :Velocidad de las partidas multijugador, como porcentaje de la velocidad normal del juego. Todos los jugadores juegan a la misma velocidad. No tiene efecto en partidas de un solo jugador
+STR_CONFIG_SETTING_NETWORK_GAME_SPEED_VALUE                     :{NUM}%
+
 STR_CONFIG_SETTING_SOUND_TICKER                                 :Boletín de noticias: {STRING}
 STR_CONFIG_SETTING_SOUND_TICKER_HELPTEXT                        :Reproducir sonido para mensajes resumidos de noticias
 

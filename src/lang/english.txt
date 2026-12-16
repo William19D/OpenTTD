@@ -1806,6 +1806,10 @@ STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_VAL                 :{NUM}% normal g
 ###setting-zero-is-special
 STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_ZERO                :No limit (as fast as your computer allows)
 
+STR_CONFIG_SETTING_NETWORK_GAME_SPEED                           :Network game speed: {STRING2}
+STR_CONFIG_SETTING_NETWORK_GAME_SPEED_HELPTEXT                  :Speed of multiplayer games, as a percentage of the normal game speed. All players run at the same speed. Has no effect in single player games
+STR_CONFIG_SETTING_NETWORK_GAME_SPEED_VALUE                     :{NUM}%
+
 STR_CONFIG_SETTING_SOUND_TICKER                                 :News ticker: {STRING2}
 STR_CONFIG_SETTING_SOUND_TICKER_HELPTEXT                        :Play sound for summarised news messages
 
