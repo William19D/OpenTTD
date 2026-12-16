@@ -1673,6 +1673,16 @@ static void NetworkHandleCommandQueue(NetworkClientSocket *cs)
 }
 
 /**
+ * Scale a timeout with the network game speed, so it lasts as long in real time as at the normal game speed.
+ * @param ticks The timeout, in ticks at the normal game speed.
+ * @return The timeout, in ticks at the network game speed.
+ */
+static uint ScaleNetworkTimeout(uint ticks)
+{
+	return ticks * _settings_game.economy.network_game_speed / 100;
+}
+
+/**
  * This is called every tick if this is a _network_server
  * @param send_frame Whether to send the frame to the clients.
  */
@@ -1701,10 +1711,10 @@ void NetworkServer_Tick(bool send_frame)
 		uint lag = NetworkCalculateLag(cs);
 		switch (cs->status) {
 			case NetworkClientSocket::STATUS_ACTIVE:
-				if (lag > _settings_client.network.max_lag_time) {
+				if (lag > ScaleNetworkTimeout(_settings_client.network.max_lag_time)) {
 					/* Client did still not report in within the specified limit. */
 
-					if (cs->last_packet + std::chrono::milliseconds(lag * MILLISECONDS_PER_TICK) > std::chrono::steady_clock::now()) {
+					if (cs->last_packet + std::chrono::milliseconds(lag * MILLISECONDS_PER_TICK) * 100 / _settings_game.economy.network_game_speed > std::chrono::steady_clock::now()) {
 						/* A packet was received in the last three game days, so the client is likely lagging behind. */
 						IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because the client's game state is more than {} ticks behind.", cs->client_id, cs->GetClientIP(), lag);
 					} else {
@@ -1725,7 +1735,7 @@ void NetworkServer_Tick(bool send_frame)
 					cs->lag_test = 1;
 				}
 
-				if (cs->last_frame_server - cs->last_token_frame >= _settings_client.network.max_lag_time) {
+				if (cs->last_frame_server - cs->last_token_frame >= ScaleNetworkTimeout(_settings_client.network.max_lag_time)) {
 					/* This is a bad client! It didn't send the right token back within time. */
 					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it fails to send valid acks.", cs->client_id, cs->GetClientIP());
 					cs->SendError(NETWORK_ERROR_TIMEOUT_COMPUTER);
@@ -1739,8 +1749,8 @@ void NetworkServer_Tick(bool send_frame)
 			case NetworkClientSocket::STATUS_AUTHORIZED:
 				/* NewGRF check and authorized states should be handled almost instantly.
 				 * So give them some lee-way, likewise for the query with inactive. */
-				if (lag > _settings_client.network.max_init_time) {
-					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it took longer than {} ticks to start the joining process.", cs->client_id, cs->GetClientIP(), _settings_client.network.max_init_time);
+				if (lag > ScaleNetworkTimeout(_settings_client.network.max_init_time)) {
+					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it took longer than {} ticks to start the joining process.", cs->client_id, cs->GetClientIP(), ScaleNetworkTimeout(_settings_client.network.max_init_time));
 					cs->SendError(NETWORK_ERROR_TIMEOUT_COMPUTER);
 					continue;
 				}
@@ -1763,8 +1773,8 @@ void NetworkServer_Tick(bool send_frame)
 
 			case NetworkClientSocket::STATUS_MAP:
 				/* Downloading the map... this is the amount of time since starting the saving. */
-				if (lag > _settings_client.network.max_download_time) {
-					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it took longer than {} ticks to download the map.", cs->client_id, cs->GetClientIP(), _settings_client.network.max_download_time);
+				if (lag > ScaleNetworkTimeout(_settings_client.network.max_download_time)) {
+					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it took longer than {} ticks to download the map.", cs->client_id, cs->GetClientIP(), ScaleNetworkTimeout(_settings_client.network.max_download_time));
 					cs->SendError(NETWORK_ERROR_TIMEOUT_MAP);
 					continue;
 				}
@@ -1773,8 +1783,8 @@ void NetworkServer_Tick(bool send_frame)
 			case NetworkClientSocket::STATUS_DONE_MAP:
 			case NetworkClientSocket::STATUS_PRE_ACTIVE:
 				/* The map has been sent, so this is for loading the map and syncing up. */
-				if (lag > _settings_client.network.max_join_time) {
-					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it took longer than {} ticks to join.", cs->client_id, cs->GetClientIP(), _settings_client.network.max_join_time);
+				if (lag > ScaleNetworkTimeout(_settings_client.network.max_join_time)) {
+					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it took longer than {} ticks to join.", cs->client_id, cs->GetClientIP(), ScaleNetworkTimeout(_settings_client.network.max_join_time));
 					cs->SendError(NETWORK_ERROR_TIMEOUT_JOIN);
 					continue;
 				}
@@ -1782,8 +1792,8 @@ void NetworkServer_Tick(bool send_frame)
 
 			case NetworkClientSocket::STATUS_AUTH_GAME:
 				/* These don't block? */
-				if (lag > _settings_client.network.max_password_time) {
-					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it took longer than {} ticks to enter the password.", cs->client_id, cs->GetClientIP(), _settings_client.network.max_password_time);
+				if (lag > ScaleNetworkTimeout(_settings_client.network.max_password_time)) {
+					IConsolePrint(CC_WARNING, "Client #{} (IP: {}) is dropped because it took longer than {} ticks to enter the password.", cs->client_id, cs->GetClientIP(), ScaleNetworkTimeout(_settings_client.network.max_password_time));
 					cs->SendError(NETWORK_ERROR_TIMEOUT_PASSWORD);
 					continue;
 				}
