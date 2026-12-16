@@ -17,6 +17,7 @@
 #include "../gfx_func.h"
 #include "../settings_type.h"
 #include "../zoom_type.h"
+#include "../network/network.h"
 #include "../network/network_func.h"
 #include <atomic>
 #include <chrono>
@@ -307,6 +308,8 @@ protected:
 
 		/* If we are paused, run on normal speed. */
 		if (_pause_mode.Any()) return std::chrono::milliseconds(MILLISECONDS_PER_TICK);
+		/* In network games every player runs at the same speed, set by the server. */
+		if (_networking) return std::chrono::microseconds(MILLISECONDS_PER_TICK * 1000 * 100 / _settings_game.economy.network_game_speed);
 		/* Infinite speed, as quickly as you can. */
 		if (_game_speed == 0) return std::chrono::microseconds(0);
 
